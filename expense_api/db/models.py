@@ -1,3 +1,4 @@
+from datetime import date
 from uuid import UUID, uuid4
 
 from pydantic import EmailStr
@@ -14,3 +15,4 @@ class Expense(SQLModel, table=True):
     user_id: UUID = Field(foreign_key="user.id",index=True)
     category: str = Field(description="category of the expense",index=True)
     amount: float = Field(...,description="expense amount")
+    date_of_expense: date
