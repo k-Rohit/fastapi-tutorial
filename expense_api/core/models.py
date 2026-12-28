@@ -10,7 +10,7 @@ class UserResponse(BaseModel):
     pass 
 
 class ExpenseCreate(BaseModel):
-    amount: float
+    amount: float = Field(gt=0)
     category: Literal["food","travel","electricity"]
     date_of_expense: date = Field(default_factory=date.today)
     
