@@ -4,7 +4,7 @@ import uvicorn
 from fastapi import FastAPI
 
 from expense_api.db.session import create_db_and_tables
-from expense_api.routers import expenses, health, users
+from expense_api.routers import categories, expenses, health, users
 
 
 @asynccontextmanager
@@ -17,6 +17,7 @@ app = FastAPI(title="Expense API",lifespan=lifespan)
 app.include_router(health.router,tags=["health"])
 app.include_router(users.router,tags=["users"])
 app.include_router(expenses.router,tags=["expenses"])
+app.include_router(categories.router,tags=["categories"])
 
 if __name__ == "__main__":
     uvicorn.run("expense_api.main:app",host="127.0.0.1",port=8000,reload=True)

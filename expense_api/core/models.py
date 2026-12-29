@@ -1,8 +1,7 @@
 from datetime import date
-from typing import Literal
 from uuid import UUID
 
-from pydantic import BaseModel, EmailStr, Field, SecretStr
+from pydantic import BaseModel, EmailStr, Field
 
 
 class UserCreate(BaseModel):
@@ -15,10 +14,14 @@ class UserResponse(BaseModel):
 
 class ExpenseCreate(BaseModel):
     amount: float = Field(gt=0)
-    category: Literal["food","travel","electricity"]
+    category: str
     date_of_expense: date = Field(default_factory=date.today)
     
 
 class ExpenseUpdate(BaseModel):
     amount: float | None = Field(default=None, gt=0)
-    category: Literal["food", "travel", "electricity"] | None = None
+    category: str | None = None
+    
+class CategoryCreate(BaseModel):
+    category_name : str = Field(description="Category of expense",min_length=1)
+    

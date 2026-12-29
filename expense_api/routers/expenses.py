@@ -8,12 +8,17 @@ from expense_api.core.models import (
     ExpenseCreate,
     ExpenseUpdate,
 )
-from expense_api.db.models import Expense, User
+from expense_api.db.models import Category, Expense, User
 from expense_api.db.session import get_session
 
 SessionDep = Annotated[Session, Depends(get_session)]
 
 router = APIRouter(prefix="/api/v1/expenses")
+
+def check_category(user_id: UUID, category: str, session: SessionDep):
+    cat_stmt = select(Category).where(Category.name == category, Category.user_id == user_id)
+    if session.exec(cat_stmt).first() is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Category not found")
 
 @router.get("/",status_code=status.HTTP_200_OK)
 def get_expenses(user_id: UUID ,session : SessionDep, category: str | None = None,
@@ -45,6 +50,7 @@ def create_expense(req: ExpenseCreate, user_id: UUID, session: SessionDep):
     user_stmt = select(User).where(User.id == user_id)
     user = session.exec(user_stmt).first()
     if user:
+        check_category(user_id,category=req.category,session=session)
         expense = Expense(user_id=user_id,category=req.category,amount=req.amount,date_of_expense=req.date_of_expense)
         session.add(expense)
         session.commit()
@@ -77,6 +83,8 @@ def partial_expense_update(req: ExpenseUpdate, expense_id:UUID, user_id: UUID,se
         exp_stmt = select(Expense).where(Expense.expense_id == expense_id, Expense.user_id == user_id)
         expense = session.exec(exp_stmt).first()
         if expense:
+            if req.category is not None:
+                check_category(user_id, category=req.category, session=session)
             expense.sqlmodel_update(req.model_dump(exclude_unset=True))
             session.add(expense)
             session.commit()
