@@ -9,7 +9,7 @@ from expense_api.routers import categories, expenses, health, users
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    create_db_and_tables()
+    await create_db_and_tables()
     yield
 
 app = FastAPI(title="Expense API",lifespan=lifespan)
