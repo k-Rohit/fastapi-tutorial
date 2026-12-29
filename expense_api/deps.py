@@ -1,5 +1,3 @@
-from __future__ import annotations
-
 from typing import Annotated
 from uuid import UUID
 
@@ -14,6 +12,9 @@ from expense_api.db.session import get_session
 
 oauth2 = OAuth2PasswordBearer(tokenUrl="/api/v1/auth/token")
 
+SessionDep = Annotated[AsyncSession, Depends(get_session)]
+
+
 async def get_current_user(token: Annotated[str,Depends(oauth2)],session: SessionDep):
     
     credentials_exception = HTTPException(
@@ -22,7 +23,7 @@ async def get_current_user(token: Annotated[str,Depends(oauth2)],session: Sessio
         headers={"WWW-Authenticate": "Bearer"},
     )  
     try:
-        payload = jwt.decode(token,get_settings().secret_key.get_secret_value(),algorithms="HS256")
+        payload = jwt.decode(token,get_settings().secret_key.get_secret_value(),algorithms=["HS256"])
         user_id = UUID(payload["sub"])
     except (jwt.InvalidTokenError, KeyError, ValueError):
         raise credentials_exception
@@ -32,5 +33,5 @@ async def get_current_user(token: Annotated[str,Depends(oauth2)],session: Sessio
         raise credentials_exception
     return user
     
-SessionDep = Annotated[AsyncSession, Depends(get_session)]  
-CurrentUserDep = Annotated[User,Depends(get_current_user)]  
+  
+CurrentUserDep = Annotated[User,Depends(get_current_user)]
