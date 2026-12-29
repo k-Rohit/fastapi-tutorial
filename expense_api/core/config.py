@@ -10,7 +10,7 @@ class Settings(BaseSettings):
         env_prefix="EXPENSE_",
         extra="ignore"
     )
-    database_url: str = f"sqlite:///{TRACKER_DIR}/expenses.db"
+    database_url: str = "postgresql+asyncpg://postgres:postgres@localhost:5432/expenses"
 
 @lru_cache
 def get_settings() -> Settings:

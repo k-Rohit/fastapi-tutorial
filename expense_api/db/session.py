@@ -1,15 +1,18 @@
-from sqlmodel import Session, SQLModel, create_engine
+from sqlalchemy.ext.asyncio import create_async_engine
+from sqlmodel import SQLModel
+from sqlmodel.ext.asyncio.session import AsyncSession
 
 from expense_api.core.config import get_settings
-from expense_api.db.models import Expense, User  # noqa: F401
+from expense_api.db.models import Category, Expense, User  # noqa: F401
 
-engine = create_engine(get_settings().database_url)
+engine = create_async_engine(get_settings().database_url)
 
-def get_session():
-    with Session(engine) as session:
+async def get_session():
+    async with AsyncSession(engine) as session:
         yield session
 
-def create_db_and_tables():
-    SQLModel.metadata.create_all(engine)
+async def create_db_and_tables():
+    async with engine.begin() as conn:
+        await conn.run_sync(SQLModel.metadata.create_all)
     
 
