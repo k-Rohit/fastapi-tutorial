@@ -1,18 +1,15 @@
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, HTTPException, Query, status
 from sqlmodel import select
-from sqlmodel.ext.asyncio.session import AsyncSession
 
 from expense_api.core.models import (
     ExpenseCreate,
     ExpenseUpdate,
 )
 from expense_api.db.models import Category, Expense, User
-from expense_api.db.session import get_session
-
-SessionDep = Annotated[AsyncSession, Depends(get_session)]
+from expense_api.deps import SessionDep
 
 router = APIRouter(prefix="/api/v1/expenses")
 

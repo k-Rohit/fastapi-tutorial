@@ -24,4 +24,11 @@ class ExpenseUpdate(BaseModel):
     
 class CategoryCreate(BaseModel):
     category_name : str = Field(description="Category of expense",min_length=1)
-    
+
+class Token(BaseModel):
+    access_token: str
+    token_type: str
+
+
+class TokenData(BaseModel):
+    username: str | None = None
