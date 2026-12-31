@@ -42,5 +42,6 @@ class CategoryReport(BaseModel):
 
 class MonthlyReport(BaseModel):
     month: str
+    currency: str
     grand_total: float
     by_category: list[CategoryReport]
