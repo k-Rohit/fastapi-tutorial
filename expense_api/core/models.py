@@ -32,3 +32,15 @@ class Token(BaseModel):
 
 class TokenData(BaseModel):
     username: str | None = None
+
+
+class CategoryReport(BaseModel):
+    category: str
+    total: float
+    count: int
+
+
+class MonthlyReport(BaseModel):
+    month: str
+    grand_total: float
+    by_category: list[CategoryReport]
