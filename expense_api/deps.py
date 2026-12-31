@@ -33,5 +33,14 @@ async def get_current_user(token: Annotated[str,Depends(oauth2)],session: Sessio
         raise credentials_exception
     return user
     
-  
+
 CurrentUserDep = Annotated[User,Depends(get_current_user)]
+
+async def require_admin(current_user: CurrentUserDep):
+    """ check if current user's role is admin or not"""
+    if current_user.role != "admin":
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN,
+                            detail="You are not authorised to perform this operation")
+    return current_user
+
+AdminDep = Annotated[User, Depends(require_admin)]

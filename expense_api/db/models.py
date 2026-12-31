@@ -9,6 +9,7 @@ class User(SQLModel, table=True):
     id: UUID = Field(default_factory=uuid4,primary_key=True)
     email: EmailStr = Field(unique=True, index=True)
     hashed_password: str
+    role: str = Field(default="user")
 
 class Expense(SQLModel, table=True):
     expense_id: UUID = Field(default_factory= uuid4,primary_key=True)
