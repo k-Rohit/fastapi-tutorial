@@ -40,3 +40,14 @@ async def test_duplicate_emails(client):
 async def test_me_without_token(client):
     resp = await client.get("/api/v1/users/me")
     assert resp.status_code == 401, resp.text
+
+@pytest.mark.anyio
+async def test_login_wrong_password(client):
+    resp = await client.post("/api/v1/users/",
+                    json={"email":"alice@example.com","password":"pw123456"})
+    assert resp.status_code == 201, resp.text
+    
+    resp = await client.post("/api/v1/auth/token",
+                    data={"username":"alice@example.com","password":"pw1234"})
+    assert resp.status_code == 401, resp.text
+    
