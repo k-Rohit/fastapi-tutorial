@@ -107,6 +107,82 @@ Your test files should **mirror your routers** (`routers/expenses.py` → `tests
 
 ---
 
+## 4b. Which code goes in which file (build order)
+
+Write the files **in this order** — each one depends on the one before, so you can run
+`uv run pytest -v` as you go and catch problems early. Detailed code for the `conftest.py`
+pieces is in §7; the test examples are in §8–§9. This section is the **map**.
+
+> **Prerequisite (do this first):** create the test Postgres database your env override points
+> at, exactly like `test_blog` in the video:
+> ```bash
+> createdb test_expenses -O blog_user      # or whatever your db user is
+> ```
+
+### Step 1 — `tests/__init__.py`
+**Contents:** empty. Just create the file (helps pytest with imports). Nothing else.
+
+### Step 2 — `tests/conftest.py`  (the machinery every test needs)
+Build it top-to-bottom in this internal order. Each bullet links to the code in §7:
+
+| Order | What to write | From |
+|---|---|---|
+| 1 | `os.environ["EXPENSE_DATABASE_URL"] = ...` and `EXPENSE_SECRET_KEY` — **before any app import** | §7a |
+| 2 | the imports (httpx, sqlalchemy, `app`, `get_session`, models) | §7b |
+| 3 | `pytest_plugins = ["anyio"]` + `anyio_backend` fixture | §7c |
+| 4 | `test_engine` fixture (session-scoped) | §7d |
+| 5 | `setup_database` fixture (create/drop tables) | §7e |
+| 6 | `session` fixture (transactional rollback) | §7f |
+| 7 | `client` fixture (dependency override + `ASGITransport`) | §7g |
+| 8 | auth helpers: `create_test_user`, `login_user`, `auth_header` | §7h |
+
+Write **all of §7** before moving on — no test can run without it.
+
+### Step 3 — `tests/test_users.py`  (write this FIRST among test files)
+Start with the **simplest possible test** (register → `201`) purely to prove the fixture chain
+works. Then add the rest. Code in §8:
+
+- `test_register_user` (the 422 example in §8)
+- `test_duplicate_email_is_409` (§8)
+- `test_me_requires_auth` — the 401 example (§8)
+- login success / wrong-password → 401
+
+👉 **Run `uv run pytest -v` now.** Green here = DB, session, and dependency override all work.
+
+### Step 4 — `tests/test_expenses.py`
+Core CRUD, building on the proven auth flow. Code in §8:
+- `test_create_expense_success` (the 3-line auth setup, §8)
+- create without token → 401
+- `test_cannot_touch_another_users_expense` — ownership/403 (§8)
+- invalid amount → 422
+
+### Step 5 — `tests/test_categories.py`
+Same shape as expenses. Add the duplicate-category case (your `UniqueConstraint`).
+
+### Step 6 — `tests/test_reports.py`  (last — it needs everything above)
+Richest file; covers your currency feature. Code in §8 and §9:
+- empty report → zeros
+- `test_report_converts_currency` — seeds expenses via the `session` fixture (§8)
+- unknown currency → 400
+- `test_report_uses_a_fake_rate` — the `convert_currency` mock (§9)
+
+### The picture
+
+```
+tests/__init__.py        empty
+tests/conftest.py        §7a → §7h   ← everything depends on this; write it fully first
+tests/test_users.py      §8          ← simplest test first; RUN to validate the pipe
+tests/test_expenses.py   §8
+tests/test_categories.py §8
+tests/test_reports.py    §8 + §9     ← most complex; write last
+```
+
+Two rules behind the order: **dependencies first** (conftest → users → features → reports),
+and **prove the pipe early** (your first trivial test confirms the hard machinery before you
+pile on more tests).
+
+---
+
 ## 5. Glossary — the terms you asked about
 
 Read this once; refer back as needed.
