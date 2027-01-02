@@ -23,4 +23,20 @@ async def test_register_missing_password(client):
         json={"email":"alice@example.com",}
     )
     assert resp.status_code == 422, resp.text
-    
+
+
+@pytest.mark.anyio
+async def test_duplicate_emails(client):
+    payload = {"email": "alice@example.com", "password": "pw1234567"}
+
+    first = await client.post("/api/v1/users/", json=payload)
+    assert first.status_code == 201, first.text          
+
+    second = await client.post("/api/v1/users/", json=payload)
+    assert second.status_code == 409, second.text        
+    assert second.json()["detail"] == "Email already registered"
+
+@pytest.mark.anyio
+async def test_me_without_token(client):
+    resp = await client.get("/api/v1/users/me")
+    assert resp.status_code == 401, resp.text
